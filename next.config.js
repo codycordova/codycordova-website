@@ -7,7 +7,9 @@ const nextConfig = {
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
-  trailingSlash: true,
+  // false keeps next/link href consistent between SSR and client (avoids hydration mismatch in Next 16).
+  // /about/ still redirects to /about per Next.js default.
+  trailingSlash: false,
   reactStrictMode: true,
 }
 

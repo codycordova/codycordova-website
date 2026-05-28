@@ -1,10 +1,18 @@
 import { MetadataRoute } from 'next'
+import { getSotuSlugs } from '@/lib/sotu'
 
 export const dynamic = 'force-static'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'http://www.codycordova.com'
-  
+
+  const sotuPosts: MetadataRoute.Sitemap = getSotuSlugs().map((slug) => ({
+    url: `${baseUrl}/sotu/${slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.65,
+  }))
+
   return [
     {
       url: baseUrl,
@@ -72,19 +80,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.8,
     },
+    ...sotuPosts,
     {
       url: `${baseUrl}/photogallery`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.7,
     },
+    // Songs pages
     {
-      url: `${baseUrl}/soxthestreetcat`,
+      url: `${baseUrl}/songs/naughtydog`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.6,
     },
-    // Songs pages
     {
       url: `${baseUrl}/songs/n2d33p`,
       lastModified: new Date(),

@@ -2,7 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, useRef, useEffect } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
+import { animate, stagger } from 'animejs'
+import { prefersReducedMotion } from '@/lib/motion-prefers-reduced'
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -15,11 +17,12 @@ import {
   Sheet,
   SheetContent,
   SheetHeader,
+  SheetDescription,
   SheetTitle,
-  SheetTrigger,
 } from '@/components/ui/sheet'
 import { Menu } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { navigationItems } from '@/lib/navigation'
 
 interface NavigationProps {
   mobileMenuOpen: boolean
@@ -28,75 +31,123 @@ interface NavigationProps {
 
 export default function Navigation({ mobileMenuOpen, setMobileMenuOpen }: NavigationProps) {
   const pathname = usePathname()
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreMenuRef = useRef<HTMLDivElement | null>(null)
+  const desktopNavListRef = useRef<HTMLUListElement | null>(null)
 
-  const isActive = (path: string) => pathname === path
+  const isSongsRoute = pathname?.startsWith('/songs')
+  const isActive = (path: string) => {
+    if (!pathname) return false
+    if (path === '/') return pathname === '/'
+    return pathname.startsWith(path)
+  }
 
-  const songsSubmenu = [
-    { title: 'N2D33P', href: '/songs/n2d33p' },
-    { title: 'Pitch Slapped', href: '/songs/pitchslapped' },
-    { title: 'Jordan Ward & Trey Ryan - WHITE CROCS (Cody Cordova Remix)', href: '/songs/whitecrocs' },
-    { title: 'Birthday Compilation I', href: '/songs/bdaycomp1' },
-    { title: 'Turn It Up', href: '/songs/turnitup' },
-    { title: 'DONPAIRION - Pérignon (Cody Cordova Remix)', href: '/songs/perignonremix' },
-    { title: 'New Day', href: '/songs/newday' },
-    { title: 'C\'N\'C [Dance Mix]', href: '/songs/cnc' },
-    { title: 'UNDRGRND', href: '/songs/undrgrnd' },
-    { title: 'Britney Spears - I\'m a Slave 4 U (Cody Cordova Bootleg)', href: '/songs/britneyspears' },
-    { title: 'Last Call', href: '/songs/lastcall' },
-    { title: 'When The Weekend Hits', href: '/songs/whentheweekendhits' },
-    { title: 'Kitty City', href: '/songs/kittycity' },
-  ]
+  useEffect(() => {
+    // Close overlays when the route changes (e.g. browser back, in-app navigation).
+    startTransition(() => {
+      setMobileMenuOpen(false)
+      setMoreOpen(false)
+    })
+  }, [pathname, setMobileMenuOpen])
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    const list = desktopNavListRef.current
+    if (!list) return
+    const items = Array.from(list.querySelectorAll(':scope > li'))
+    if (!items.length) return
+    const anim = animate(items, {
+      opacity: { from: 0.85, to: 1 },
+      duration: 520,
+      delay: stagger(44, { from: 'first' }),
+      ease: 'outExpo',
+    })
+    return () => {
+      anim.revert()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!moreOpen) return
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null
+      if (!target || !moreMenuRef.current) return
+      if (!moreMenuRef.current.contains(target)) {
+        setMoreOpen(false)
+      }
+    }
+
+    const handleScroll = () => setMoreOpen(false)
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMoreOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleScroll)
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [moreOpen])
+
+  const songsItem = navigationItems.find((item) => item.title === 'Songs')
+  const songsSubmenu = songsItem?.submenu ?? []
 
   const mainNavItems = [
     { title: 'Home', href: '/' },
     { title: 'EPK', href: '/epk' },
-    { title: 'Songs', href: '#', hasSubmenu: true },
+    { title: 'Songs', href: '#', hasSubmenu: true as const },
     { title: 'Book Me', href: '/bookme' },
-    { title: 'Articles/Mixes', href: '/articles-mixes' },
-    { title: 'Music Videos', href: '/musicvideos' },
-    { title: 'Shop', href: '/shop' },
-  ]
-
-  const hamburgerNavItems = [
-    { title: 'CODY Token', href: '/token' },
-    { title: 'Contact Me', href: '/contactme' },
     { title: 'About', href: '/about' },
-    { title: 'Affiliates', href: '/affiliates' },
-    { title: 'SOTU', href: '/sotu' },
-    { title: 'Photo Gallery', href: '/photogallery' },
-    { title: '$Sox the Street Cat', href: '/soxthestreetcat' },
+    { title: 'Contact', href: '/contactme' },
   ]
 
-  const allNavItems = [...mainNavItems, ...hamburgerNavItems]
+  const moreNavItems = navigationItems.filter(
+    (item) =>
+      !['Home', 'EPK', 'Songs', 'Book Me', 'About', 'Contact Me'].includes(
+        item.title
+      )
+  )
 
   return (
     <>
       {/* Desktop Navigation */}
-      <nav className="nav desktop-nav hidden md:flex">
-        <NavigationMenu>
-          <NavigationMenuList className="gap-2">
+      <nav className="nav desktop-nav hidden md:flex items-center gap-2">
+        <NavigationMenu className="max-w-none flex-none">
+          <NavigationMenuList ref={desktopNavListRef} className="gap-1 items-center">
             {mainNavItems.map((item) => (
               <NavigationMenuItem key={item.href}>
                 {item.hasSubmenu ? (
                   <>
                     <NavigationMenuTrigger
                       className={cn(
-                        'bg-black/40 backdrop-blur-md border border-white/10 rounded-lg hover:bg-white/10 text-foreground data-[state=open]:bg-white/10',
-                        isActive(item.href) && 'text-primary'
+                        'h-9 rounded-none bg-transparent px-3 text-xs font-medium uppercase tracking-wider text-foreground hover:bg-white/5 data-[state=open]:bg-white/5',
+                        isSongsRoute && 'text-foreground'
                       )}
+                      aria-current={isSongsRoute ? 'page' : undefined}
                     >
                       {item.title}
                     </NavigationMenuTrigger>
-                    <NavigationMenuContent className="left-0 !absolute">
-                      <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+                    <NavigationMenuContent className="left-0 !absolute border border-white/10 bg-black">
+                      <ul className="grid w-[400px] gap-0 p-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
                         {songsSubmenu.map((song) => (
                           <li key={song.href}>
                             <NavigationMenuLink asChild>
                               <Link
                                 href={song.href}
+                                aria-current={isActive(song.href) ? 'page' : undefined}
                                 className={cn(
-                                  'block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground',
-                                  isActive(song.href) && 'bg-accent text-accent-foreground'
+                                  'block select-none rounded-none p-3 text-sm leading-snug text-foreground/80 no-underline transition-colors hover:bg-white/5 hover:text-foreground focus:bg-white/5',
+                                  isActive(song.href) && 'bg-white/10 text-foreground'
                                 )}
                               >
                                 <div className="text-sm font-medium leading-none">
@@ -113,9 +164,12 @@ export default function Navigation({ mobileMenuOpen, setMobileMenuOpen }: Naviga
                   <NavigationMenuLink asChild>
                     <Link
                       href={item.href}
+                      aria-current={isActive(item.href) ? 'page' : undefined}
                       className={cn(
-                        'group inline-flex h-9 w-max items-center justify-center rounded-md bg-transparent px-4 py-2 text-sm font-medium transition-colors hover:bg-white/10 hover:text-foreground focus:bg-white/10 focus:text-foreground focus:outline-none',
-                        isActive(item.href) && 'text-primary'
+                        'group inline-flex h-9 w-max items-center justify-center rounded-none bg-transparent px-3 py-2 text-xs font-medium uppercase tracking-wider text-foreground/80 transition-colors hover:bg-white/5 hover:text-foreground focus:outline-none',
+                        isActive(item.href) && 'text-foreground',
+                        item.href === '/bookme' &&
+                          'border border-white/30 px-4 hover:border-white'
                       )}
                     >
                       {item.title}
@@ -124,33 +178,49 @@ export default function Navigation({ mobileMenuOpen, setMobileMenuOpen }: Naviga
                 )}
               </NavigationMenuItem>
             ))}
-            
+
             {/* More Menu */}
             <NavigationMenuItem>
-              <NavigationMenuTrigger className="bg-transparent hover:bg-white/10 text-foreground data-[state=open]:bg-white/10">
-                More
-              </NavigationMenuTrigger>
-              <NavigationMenuContent className="left-0 !absolute">
-                <ul className="flex flex-col w-[200px] gap-3 p-4">
-                  {hamburgerNavItems.map((item) => (
-                    <li key={item.href}>
-                      <NavigationMenuLink asChild>
-                        <Link
-                          href={item.href}
-                          className={cn(
-                            'block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground',
-                            isActive(item.href) && 'bg-accent text-accent-foreground'
-                          )}
-                        >
-                          <div className="text-sm font-medium leading-none">
+              <div ref={moreMenuRef} className="relative">
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={moreOpen}
+                  aria-controls="more-menu"
+                  onClick={() => setMoreOpen((open) => !open)}
+                  className={cn(
+                    'group inline-flex h-9 w-max items-center justify-center rounded-none bg-transparent px-3 py-2 text-xs font-medium uppercase tracking-wider text-foreground/80 transition-colors hover:bg-white/5 hover:text-foreground focus:outline-none',
+                    moreOpen && 'bg-white/5 text-foreground'
+                  )}
+                >
+                  More
+                </button>
+                {moreOpen && (
+                  <div
+                    id="more-menu"
+                    role="menu"
+                    className="absolute left-1/2 top-full z-50 mt-2 w-[240px] -translate-x-1/2 border border-white/10 bg-black p-2 shadow-xl"
+                  >
+                    <ul className="flex flex-col gap-1">
+                      {moreNavItems.map((item) => (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            aria-current={isActive(item.href) ? 'page' : undefined}
+                            onClick={() => setMoreOpen(false)}
+                            className={cn(
+                              'block rounded-none px-3 py-2 text-xs uppercase tracking-wider text-foreground/80 transition-colors hover:bg-white/5 hover:text-foreground',
+                              isActive(item.href) && 'bg-white/10 text-foreground'
+                            )}
+                          >
                             {item.title}
-                          </div>
-                        </Link>
-                      </NavigationMenuLink>
-                    </li>
-                  ))}
-                </ul>
-              </NavigationMenuContent>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
@@ -158,59 +228,104 @@ export default function Navigation({ mobileMenuOpen, setMobileMenuOpen }: Naviga
 
       {/* Mobile Navigation */}
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-        <SheetTrigger asChild className="md:hidden">
-          <button
-            className="mobile-menu-toggle"
-            aria-label="Toggle menu"
-          >
-            <Menu className="h-6 w-6 text-foreground" />
-          </button>
-        </SheetTrigger>
-        <SheetContent side="right" className="w-[300px] bg-black/95 border-white/10">
+        <button
+          className="mobile-menu-toggle md:hidden relative z-[60]"
+          aria-label="Toggle menu"
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        >
+          <Menu className="h-6 w-6 text-foreground" />
+        </button>
+        <SheetContent
+          side="right"
+          className="w-[85vw] max-w-[360px] border-l border-white/10 bg-black pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] px-4 overflow-y-auto h-[100dvh] touch-pan-y overscroll-y-contain"
+        >
           <SheetHeader>
-            <SheetTitle className="text-foreground">Menu</SheetTitle>
+            <SheetTitle className="font-display text-sm uppercase tracking-[0.2em] text-foreground">
+              Menu
+            </SheetTitle>
+            <SheetDescription className="sr-only">
+              Mobile navigation menu.
+            </SheetDescription>
           </SheetHeader>
-          <nav className="mt-8">
-            <ul className="space-y-2">
-              {allNavItems.map((item) => (
-                <li key={item.href}>
-                  {'hasSubmenu' in item && item.hasSubmenu ? (
-                    <div className="space-y-2">
-                      <div className="text-sm font-medium text-foreground py-2">
+          <nav className="mt-6 space-y-6" aria-label="Mobile navigation">
+            <div className="space-y-3">
+              <p className="text-xs uppercase tracking-wide text-foreground/60">Main</p>
+              <ul className="space-y-1">
+                {mainNavItems
+                  .filter((item) => !item.hasSubmenu)
+                  .map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={isActive(item.href) ? 'page' : undefined}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={cn(
+                          'block py-3 px-2 text-sm uppercase tracking-wider text-foreground/80 transition-colors hover:text-foreground',
+                          isActive(item.href) && 'text-foreground'
+                        )}
+                      >
                         {item.title}
-                      </div>
-                      <ul className="pl-4 space-y-1">
-                        {songsSubmenu.map((song) => (
-                          <li key={song.href}>
-                            <Link
-                              href={song.href}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className={cn(
-                                'block py-2 text-sm text-foreground/80 hover:text-foreground transition-colors',
-                                isActive(song.href) && 'text-primary'
-                              )}
-                            >
-                              {song.title}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : (
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-xs uppercase tracking-wide text-foreground/60">Songs</p>
+              <ul className="space-y-1">
+                {songsSubmenu.map((song) => (
+                  <li key={song.href}>
                     <Link
-                      href={item.href}
+                      href={song.href}
+                      aria-current={isActive(song.href) ? 'page' : undefined}
                       onClick={() => setMobileMenuOpen(false)}
                       className={cn(
-                        'block py-2 text-sm font-medium text-foreground hover:text-primary transition-colors',
-                        isActive(item.href) && 'text-primary'
+                        'block rounded-lg py-3 px-2 text-sm text-foreground/80 hover:text-foreground transition-colors',
+                        isActive(song.href) && 'text-foreground'
+                      )}
+                    >
+                      {song.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-xs uppercase tracking-wide text-foreground/60">More</p>
+              <ul className="space-y-1">
+                {moreNavItems.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={isActive(item.href) ? 'page' : undefined}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        'block py-3 px-2 text-sm uppercase tracking-wider text-foreground/80 transition-colors hover:text-foreground',
+                        isActive(item.href) && 'text-foreground'
                       )}
                     >
                       {item.title}
                     </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Quick action keeps primary CTA visible on mobile */}
+            <div className="space-y-2">
+              <p className="text-xs uppercase tracking-wide text-foreground/60">Bookings</p>
+              <Link
+                href="/bookme"
+                aria-current={isActive('/bookme') ? 'page' : undefined}
+                onClick={() => setMobileMenuOpen(false)}
+                className="cc-btn-primary block w-full text-center"
+              >
+                Book Me
+              </Link>
+            </div>
           </nav>
         </SheetContent>
       </Sheet>

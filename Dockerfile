@@ -34,7 +34,7 @@ RUN npm audit --audit-level=critical 2>&1 || (npm audit fix --audit-level=critic
 COPY . .
 
 # Build application
-RUN npx next build --experimental-build-mode compile
+RUN npm run build
 
 # Remove development dependencies
 RUN npm prune --omit=dev

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import ScrollReveal from '@/components/ScrollReveal'
-import GlassCard from '@/components/GlassCard'
+import PageShell from '@/components/layout/PageShell'
+import PageTitle from '@/components/layout/PageTitle'
+import { Section, Panel } from '@/components/layout/Section'
 import { Instagram } from 'lucide-react'
 
 export const metadata: Metadata = {
@@ -19,164 +19,150 @@ export const metadata: Metadata = {
   },
 }
 
+function TeamCard({
+  name,
+  role,
+  imageSrc,
+  imageAlt,
+  href,
+}: {
+  name: string
+  role: string
+  imageSrc: string
+  imageAlt: string
+  href: string
+}) {
+  return (
+    <Panel className="group p-0 overflow-hidden">
+      <Link
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block"
+      >
+        <div className="relative aspect-[3/4] w-full overflow-hidden">
+          <Image
+            src={imageSrc}
+            alt={imageAlt}
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover grayscale transition-all duration-500 group-hover:grayscale-0 group-hover:scale-[1.02]"
+          />
+          <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/30">
+            <Instagram className="h-8 w-8 text-white opacity-0 transition-opacity group-hover:opacity-100" />
+          </div>
+        </div>
+        <div className="border-t border-white/10 p-5">
+          <p className="font-display text-lg uppercase tracking-wide text-foreground">
+            {name}
+          </p>
+          <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
+            {role}
+          </p>
+        </div>
+      </Link>
+    </Panel>
+  )
+}
+
 export default function About() {
   return (
-    <div className="wsite-content">
-      <div className="container">
-        {/* Page Title */}
-        <h1 className="text-4xl md:text-5xl font-serif text-foreground mb-8 text-center">About Cody Cordova</h1>
+    <PageShell>
+      <PageTitle subtitle="Music Producer/DJ · Tech House · Los Angeles">
+        About Cody Cordova
+      </PageTitle>
 
-        {/* Team Section */}
-        <div className="my-12">
-          <h2 className="text-3xl md:text-4xl font-serif text-center text-foreground mb-8">
-            Meet Our Team
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Cody Card */}
-            <GlassCard hover>
-              <CardHeader className="text-center pb-4">
-                <CardTitle className="text-2xl font-serif text-foreground">
-                  Cody Cordova
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <ScrollReveal direction="up" delay={0.1}>
-                  <Link
-                    href="https://www.instagram.com/realcodycordova/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block relative w-full h-[500px] overflow-hidden rounded-lg group"
-                  >
-                    <Image
-                      src="/images/cody-headshot_orig.jpg"
-                      alt="Cody Cordova"
-                      fill
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                      <Instagram className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                  </Link>
-                </ScrollReveal>
-                <p className="text-center text-foreground/80 font-medium">Artist</p>
-              </CardContent>
-            </GlassCard>
+      <Section title="Team" subtitle="Meet the people behind the brand">
+        <div className="grid grid-cols-1 gap-px bg-white/10 md:grid-cols-2">
+          <TeamCard
+            name="Cody Cordova"
+            role="Artist"
+            imageSrc="/images/cody-headshot_orig.jpg"
+            imageAlt="Cody Cordova"
+            href="https://www.instagram.com/realcodycordova/"
+          />
+          <TeamCard
+            name="Ezzy Guerra"
+            role="Manager"
+            imageSrc="/photos/ezzy-guerra-mgmt.jpg"
+            imageAlt="Ezzy Guerra"
+            href="https://www.instagram.com/lilwodii/"
+          />
+        </div>
+      </Section>
 
-            {/* Ezzy Card */}
-            <GlassCard hover>
-              <CardHeader className="text-center pb-4">
-                <CardTitle className="text-2xl font-serif text-foreground">
-                  Ezzy Guerra
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <ScrollReveal direction="up" delay={0.2}>
-                  <Link
-                    href="https://www.instagram.com/lilwodii/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block relative w-full h-[500px] overflow-hidden rounded-lg group"
-                  >
-                    <Image
-                      src="/images/published/esmeralda-guerra.jpg"
-                      alt="Ezzy Cordova"
-                      fill
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                      <Instagram className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                  </Link>
-                </ScrollReveal>
-                <p className="text-center text-foreground/80 font-medium">Manager</p>
-              </CardContent>
-            </GlassCard>
+      <Section title="Story">
+        <Panel>
+          <div className="mx-auto max-w-3xl space-y-5 text-sm leading-relaxed text-foreground/90 md:text-base">
+            <p>
+              30 years young, Cody is a seasoned Music Producer and DJ with over 15 years of experience. From mastering violin in the Sacramento Youth Symphony to earning 10 gold medals in Wushu, Cody&apos;s journey blends passion, discipline, and creativity. He lives by non-violence and honesty, valuing positive energy in life and music.
+            </p>
+            <p>
+              With a worldview enriched by global travels, Cody&apos;s music reflects cultural lessons and personal growth. He&apos;s not only performing at underground raves but also innovating with tech—his latest project, CODY coin on the Stellar Network, lets fans engage by buying tickets, merch, or earning currency in future games.
+            </p>
+            <p>
+              Reach out to Cody on social media; he&apos;s all about connecting with those who support his vision.
+            </p>
+            <p className="border-t border-white/10 pt-5 text-sm">
+              <span className="text-xs uppercase tracking-wider text-muted-foreground">
+                Business inquiries
+              </span>
+              <br />
+              <a
+                href="mailto:business@codycordova.com"
+                className="cc-link-inline mt-2 inline-block"
+              >
+                business@codycordova.com
+              </a>
+            </p>
           </div>
-        </div>
+        </Panel>
+      </Section>
 
-        {/* About Me Section */}
-        <div className="my-12">
-          <h2 className="text-3xl md:text-4xl font-serif text-center text-foreground mb-8">
-            About Me
-          </h2>
-          <GlassCard>
-            <div className="space-y-6 text-foreground text-lg leading-relaxed text-center">
-              <p>
-                28 years young, Cody is a seasoned Music Producer and DJ with over 15 years of experience. From mastering violin in the Sacramento Youth Symphony to earning 10 gold medals in Wushu, Cody&apos;s journey blends passion, discipline, and creativity. He lives by non-violence and honesty, valuing positive energy in life and music.
-              </p>
-              <p>
-                With a worldview enriched by global travels, Cody&apos;s music reflects cultural lessons and personal growth. He&apos;s not only performing at underground raves but also innovating with tech—his latest project, CODY coin on the Stellar Network, lets fans engage by buying tickets, merch, or earning currency in future games.
-              </p>
-              <p>
-                Reach out to Cody on social media; he&apos;s all about connecting with those who support his vision.
-              </p>
-              <p className="pt-4 border-t border-white/10">
-                <strong className="text-primary">Business Inquiries:</strong>{' '}
-                <a
-                  href="mailto:business@codycordova.com"
-                  className="text-primary hover:underline"
-                >
-                  business@codycordova.com
-                </a>
-              </p>
-            </div>
-          </GlassCard>
+      <Section bleed>
+        <div className="relative aspect-video w-full overflow-hidden">
+          <Image
+            src="/images/a54a8115-edit_orig.jpg"
+            alt="Cody Cordova DJing at Fever Los Angeles"
+            fill
+            sizes="100vw"
+            className="object-cover grayscale"
+          />
+          <p className="absolute bottom-4 left-5 text-xs uppercase tracking-wider text-white/70">
+            DJ&apos;ing at Fever Los Angeles
+          </p>
         </div>
+      </Section>
 
-        {/* Performance Image */}
-        <ScrollReveal direction="up" delay={0.3}>
-          <div className="my-12">
-            <GlassCard>
-              <div className="relative aspect-video overflow-hidden rounded-lg mb-4">
-                <Image
-                  src="/images/a54a8115-edit_orig.jpg"
-                  alt="Cody Cordova Music Artist Music Producer DJ Ur Baby Mama's Favorite DJ"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-              <p className="text-center text-foreground/80 text-sm">
-                DJ&apos;ing at Fever Los Angeles
-              </p>
-            </GlassCard>
+      <Section title="Music">
+        <Panel className="p-0 overflow-hidden">
+          <div className="cc-embed-wrap relative" style={{ paddingBottom: '56.25%' }}>
+            <iframe
+              className="absolute inset-0 h-full w-full"
+              title="Cody Cordova SoundCloud"
+              src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/users/11924691&color=%23ffffff&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false"
+              allow="autoplay"
+            />
           </div>
-        </ScrollReveal>
+        </Panel>
+      </Section>
 
-        {/* Music Section */}
-        <div className="my-12">
-          <h2 className="text-3xl md:text-4xl font-serif text-center text-foreground mb-8">
-            Music
-          </h2>
-          <GlassCard>
-            <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-              <iframe
-                className="absolute top-0 left-0 w-full h-full rounded-lg"
-                src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/users/11924691&color=ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false"
-                allow="autoplay"
-              />
-            </div>
-          </GlassCard>
-        </div>
-
-        {/* Logo Section */}
-        <div className="my-12">
-          <GlassCard>
-            <div className="flex flex-col items-center gap-4">
-              <div className="relative h-20 w-64 md:h-24 md:w-80">
-                <Image
-                  src="/images/Cody 2020 black fill png.png"
-                  alt="Cody Cordova Official Logo"
-                  fill
-                  className="object-contain"
-                />
-              </div>
-              <p className="text-foreground/80 text-sm text-center">
-                The official logo of CODYCORDOVA.
-              </p>
-            </div>
-          </GlassCard>
-        </div>
-      </div>
-    </div>
+      <Section>
+        <Panel className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left">
+          <div className="relative h-14 w-40 shrink-0 md:h-16 md:w-48">
+            <Image
+              src="/images/Cody 2020 black fill png.png"
+              alt="Cody Cordova official logo"
+              fill
+              sizes="192px"
+              className="object-contain invert"
+            />
+          </div>
+          <p className="text-xs uppercase tracking-wider text-muted-foreground">
+            The official logo of CODYCORDOVA.
+          </p>
+        </Panel>
+      </Section>
+    </PageShell>
   )
 }

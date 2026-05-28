@@ -1,0 +1,17 @@
+{
+  "intro": "Private snippets and works in progress. Add MP3 (or other) files under private/unreleased-audio/ and list them below with matching \"file\" basenames.",
+  "items": [
+    {
+      "title": "Example track slot",
+      "note": "Replace example.mp3 with your file, or remove this item.",
+      "tracks": [
+        {
+          "id": "example-demo",
+          "file": "example.mp3",
+          "title": "Example (replace me)"
+        }
+      ],
+      "embedHtml": null
+    }
+  ]
+}

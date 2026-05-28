@@ -13,6 +13,7 @@ export const navigationItems: NavItem[] = [
     href: '#',
     hasSubmenu: true,
     submenu: [
+      { title: 'Naughty Dog', href: '/songs/naughtydog' },
       { title: 'N2D33P', href: '/songs/n2d33p' },
       { title: 'Pitch Slapped', href: '/songs/pitchslapped' },
       { title: 'Jordan Ward & Trey Ryan - WHITE CROCS (Cody Cordova Remix)', href: '/songs/whitecrocs' },
@@ -38,6 +39,5 @@ export const navigationItems: NavItem[] = [
   { title: 'Affiliates', href: '/affiliates' },
   { title: 'SOTU', href: '/sotu' },
   { title: 'Photo Gallery', href: '/photogallery' },
-  { title: '$Sox the Street Cat', href: '/soxthestreetcat' },
 ]
 

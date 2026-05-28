@@ -1,0 +1,20 @@
+{
+  "posts": [
+    {
+      "slug": "sotu-artist-of-the-week-bingewatch",
+      "title": "SOTU Artist of the Week: Bingewatch",
+      "date": "2022-08-12",
+      "description": "Meet Bingewatch — LA Tech House, Hood Politics, Blind Tiger afters, and essential tracks.",
+      "category": "aotw",
+      "archiveKey": "08-2022"
+    },
+    {
+      "slug": "sotu-artist-of-the-week-skonka",
+      "title": "SOTU Artist of the Week: Skonka",
+      "date": "2023-03-10",
+      "description": "Skonka and the groove-forward side of LA underground Tech House.",
+      "category": "aotw",
+      "archiveKey": "03-2023"
+    }
+  ]
+}

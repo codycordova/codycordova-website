@@ -1,15 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import ScrollReveal from '@/components/ScrollReveal'
-import GlassCard from '@/components/GlassCard'
-import AnimatedText from '@/components/AnimatedText'
+import PageShell from '@/components/layout/PageShell'
+import PageTitle from '@/components/layout/PageTitle'
+import { Section, Panel } from '@/components/layout/Section'
 import { CheckCircle2, Mail } from 'lucide-react'
+
+const inputClass =
+  'w-full border border-white/20 bg-transparent px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-white focus:outline-none focus:ring-0'
+
+const labelClass = 'cc-form-label block'
 
 export default function ContactMe() {
   const [formData, setFormData] = useState({
@@ -19,9 +19,9 @@ export default function ContactMe() {
   })
   const [submitted, setSubmitted] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleContactFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
@@ -31,7 +31,7 @@ export default function ContactMe() {
         body: JSON.stringify(formData),
       })
 
-      const data = await response.json()
+      const contactApiJson = (await response.json()) as { error?: string }
 
       if (response.ok) {
         setSubmitted(true)
@@ -40,149 +40,139 @@ export default function ContactMe() {
           setFormData({ name: '', email: '', message: '' })
         }, 5000)
       } else {
-        alert(data.error || 'Failed to send message. Please try again.')
+        alert(
+          contactApiJson.error ||
+            'Failed to send message. Please try again.'
+        )
       }
-    } catch (error) {
-      console.error('Error submitting form:', error)
+    } catch (err) {
+      console.error('Error submitting contact form:', err)
       alert('Failed to send message. Please try again.')
     }
   }
 
   return (
-    <div className="wsite-content">
-      <div className="container max-w-6xl">
-        {/* Title */}
-        <ScrollReveal direction="fade" delay={0.1}>
-          <AnimatedText variant="slide" delay={0.2}>
-            <h1 className="text-4xl md:text-5xl font-serif text-foreground mb-8 text-center">
-              Contact Me and Subscribe to Keep in Touch
-            </h1>
-          </AnimatedText>
-        </ScrollReveal>
+    <PageShell>
+      <PageTitle subtitle="Questions, collabs, or just saying hello.">
+        Contact
+      </PageTitle>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Contact Form */}
-          <ScrollReveal direction="up" delay={0.2}>
-            <GlassCard>
-              <CardHeader>
-                <CardTitle className="text-2xl font-serif flex items-center gap-2">
-                  <Mail className="h-5 w-5" />
-                  Contact Form
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {submitted ? (
-                  <div className="text-center py-8">
-                    <CheckCircle2 className="h-16 w-16 text-primary mx-auto mb-4" />
-                    <p className="text-lg text-foreground">
-                      Thank you for your message! We&apos;ll get back to you soon.
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="text-sm text-foreground/60">
-                      <span className="text-primary">*</span> Indicates required field
-                    </div>
+      <div className="grid grid-cols-1 gap-px bg-white/10 lg:grid-cols-2">
+        <Section className="py-0 lg:py-0">
+          <Panel className="h-full border-0 lg:border-r lg:border-white/10">
+            <div className="mb-6 flex items-center gap-2">
+              <Mail className="h-5 w-5 text-foreground" />
+              <h2 className="cc-section-title text-xl">Message</h2>
+            </div>
 
-                    <div className="space-y-2">
-                      <Label className="text-foreground">
-                        Name <span className="text-primary">*</span>
-                      </Label>
-                      <Input
-                        type="text"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        required
-                        className="bg-transparent border-white/40 text-foreground"
-                        placeholder="Your full name"
-                      />
-                    </div>
+            {submitted ? (
+              <div className="py-12 text-center">
+                <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-foreground" />
+                <p className="text-foreground">
+                  Thank you for your message! We&apos;ll get back to you soon.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleContactFormSubmit} className="space-y-6">
+                <p className="text-xs text-muted-foreground">
+                  <span className="text-foreground">*</span> Required
+                </p>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="email" className="text-foreground">
-                        Email <span className="text-primary">*</span>
-                      </Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        required
-                        className="bg-transparent border-white/40 text-foreground"
-                        placeholder="your.email@example.com"
-                      />
-                    </div>
+                <div className="space-y-2">
+                  <label className={labelClass}>
+                    Name <span className="text-foreground">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    required
+                    className={inputClass}
+                    placeholder="Your full name"
+                  />
+                </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="message" className="text-foreground">
-                        Comment <span className="text-primary">*</span>
-                      </Label>
-                      <Textarea
-                        id="message"
-                        rows={5}
-                        value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        required
-                        className="bg-transparent border-white/40 text-foreground"
-                        placeholder="Your message..."
-                      />
-                    </div>
+                <div className="space-y-2">
+                  <label htmlFor="email" className={labelClass}>
+                    Email <span className="text-foreground">*</span>
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
+                    required
+                    className={inputClass}
+                    placeholder="your.email@example.com"
+                  />
+                </div>
 
-                    <Button
-                      type="submit"
-                      className="w-full bg-primary text-black hover:bg-primary/90"
-                    >
-                      Submit
-                    </Button>
-                  </form>
-                )}
-              </CardContent>
-            </GlassCard>
-          </ScrollReveal>
+                <div className="space-y-2">
+                  <label htmlFor="message" className={labelClass}>
+                    Message <span className="text-foreground">*</span>
+                  </label>
+                  <textarea
+                    id="message"
+                    rows={5}
+                    value={formData.message}
+                    onChange={(e) =>
+                      setFormData({ ...formData, message: e.target.value })
+                    }
+                    required
+                    className={inputClass}
+                    placeholder="Your message…"
+                  />
+                </div>
 
-          {/* Newsletter */}
-          <ScrollReveal direction="up" delay={0.3}>
-            <GlassCard>
-              <CardHeader>
-                <CardTitle className="text-2xl font-serif">Subscribe to my newsletter</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    alert('Newsletter subscription will be implemented')
-                  }}
-                  className="space-y-6"
-                >
-                  <div className="text-sm text-foreground/60">
-                    <span className="text-primary">*</span> Indicates required field
-                  </div>
+                <button type="submit" className="cc-btn-primary w-full">
+                  Send message
+                </button>
+              </form>
+            )}
+          </Panel>
+        </Section>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="newsletter-email" className="text-foreground">
-                      Email <span className="text-primary">*</span>
-                    </Label>
-                    <Input
-                      id="newsletter-email"
-                      type="email"
-                      required
-                      className="bg-transparent border-white/40 text-foreground"
-                      placeholder="your.email@example.com"
-                    />
-                  </div>
+        <Section className="py-0 lg:py-0">
+          <Panel className="h-full border-0">
+            <h2 className="cc-section-title mb-2 text-xl">Newsletter</h2>
+            <p className="mb-8 text-sm text-muted-foreground">
+              Subscribe to stay in touch (coming soon).
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                alert('Newsletter subscription will be implemented')
+              }}
+              className="space-y-6"
+            >
+              <p className="text-xs text-muted-foreground">
+                <span className="text-foreground">*</span> Required
+              </p>
 
-                  <Button
-                    type="submit"
-                    className="w-full bg-primary text-black hover:bg-primary/90"
-                  >
-                    Subscribe to Newsletter
-                  </Button>
-                </form>
-              </CardContent>
-            </GlassCard>
-          </ScrollReveal>
-        </div>
+              <div className="space-y-2">
+                <label htmlFor="newsletter-email" className={labelClass}>
+                  Email <span className="text-foreground">*</span>
+                </label>
+                <input
+                  id="newsletter-email"
+                  type="email"
+                  required
+                  className={inputClass}
+                  placeholder="your.email@example.com"
+                />
+              </div>
+
+              <button type="submit" className="cc-btn-secondary w-full">
+                Subscribe
+              </button>
+            </form>
+          </Panel>
+        </Section>
       </div>
-    </div>
+    </PageShell>
   )
 }

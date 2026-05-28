@@ -1,31 +1,41 @@
 'use client'
 
 import Script from 'next/script'
+import { analyticsPublic } from '@/lib/site-config'
 
 export default function Analytics() {
+  const gaId = analyticsPublic.googleMeasurementId?.trim()
+  const umamiUrl = analyticsPublic.umamiScriptUrl?.trim()
+  const umamiId = analyticsPublic.umamiWebsiteId?.trim()
+
   return (
     <>
-      {/* Google Analytics */}
-      <Script
-        src="https://www.googletagmanager.com/gtag/js?id=UA-89295017-1"
-        strategy="afterInteractive"
-      />
-      <Script id="google-analytics" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'UA-89295017-1');
-        `}
-      </Script>
+      {gaId ? (
+        <>
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+            strategy="afterInteractive"
+            onError={() => {}}
+          />
+          <Script id="google-analytics" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${gaId}');
+            `}
+          </Script>
+        </>
+      ) : null}
 
-      {/* Umami Analytics */}
-      <Script
-        src="https://analytics.us.umami.is/script.js"
-        data-website-id="35011b7e-ed42-47dc-9bff-a3de8a6b01c2"
-        strategy="afterInteractive"
-      />
+      {umamiUrl && umamiId ? (
+        <Script
+          src={umamiUrl}
+          data-website-id={umamiId}
+          strategy="afterInteractive"
+          onError={() => {}}
+        />
+      ) : null}
     </>
   )
 }
-

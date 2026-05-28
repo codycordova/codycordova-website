@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss"
+import tailwindcssAnimate from "tailwindcss-animate"
 
 const config = {
   darkMode: ["class"],
@@ -88,6 +89,11 @@ const config = {
           from: { transform: "translateY(-20px)", opacity: "0" },
           to: { transform: "translateY(0)", opacity: "1" },
         },
+        "bounce-x": {
+          "0%, 100%": { transform: "translateX(0)" },
+          "40%": { transform: "translateX(8px)" },
+          "60%": { transform: "translateX(4px)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -95,15 +101,16 @@ const config = {
         "fade-in": "fade-in 0.6s ease-in",
         "slide-up": "slide-up 0.6s ease-out",
         "slide-down": "slide-down 0.6s ease-out",
+        "bounce-x": "bounce-x 1.4s ease-in-out infinite",
       },
       fontFamily: {
-        sans: ['Roboto', 'sans-serif'],
-        serif: ['Droid Serif', 'serif'],
-        display: ['Luckiest Guy', 'cursive'],
+        sans: ['var(--font-sans)', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Space Grotesk', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-display)', 'Space Grotesk', 'system-ui', 'sans-serif'],
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config
 
 export default config

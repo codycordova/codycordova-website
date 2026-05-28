@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import GlassCard from '@/components/GlassCard'
 
 export const metadata: Metadata = {
@@ -126,6 +126,7 @@ export default function N2D33P() {
                   src="/images/codycordova-n2d33pcoverart_orig.png"
                   alt="N2D33P Cover Art"
                   fill
+                  sizes="(max-width: 768px) 100vw, 600px"
                   className="object-contain"
                 />
               </div>
@@ -152,6 +153,7 @@ export default function N2D33P() {
                   src="/images/img-4733_orig.jpeg"
                   alt="Picture"
                   fill
+                  sizes="(max-width: 768px) 100vw, 800px"
                   className="object-cover"
                 />
               </div>
@@ -178,6 +180,7 @@ export default function N2D33P() {
                   src="/images/img-1781_orig.jpeg"
                   alt="Picture"
                   fill
+                  sizes="(max-width: 768px) 100vw, 800px"
                   className="object-cover"
                 />
               </div>
@@ -201,6 +204,7 @@ export default function N2D33P() {
                   src="/images/img-4734_orig.jpg"
                   alt="Picture"
                   fill
+                  sizes="(max-width: 768px) 100vw, 800px"
                   className="object-cover"
                 />
               </div>

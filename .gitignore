@@ -35,3 +35,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Unreleased audio (never commit masters to a public repo)
+private/unreleased-audio/*
+!private/unreleased-audio/README.txt
+

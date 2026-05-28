@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { Resend } from 'resend'
+import { sendTransactionalPlaintext } from '@/lib/email/send-transactional'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     const { name, email, message } = body
 
-    // Validate required fields
     if (!name || !email || !message) {
       return NextResponse.json(
         { error: 'All fields are required' },
@@ -14,19 +13,17 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validate API key
     if (!process.env.RESEND_API_KEY) {
       console.error('RESEND_API_KEY is not set')
       return NextResponse.json(
-        { error: 'Email service is not configured. Please contact the site administrator.' },
+        {
+          error:
+            'Email service is not configured. Please contact the site administrator.',
+        },
         { status: 500 }
       )
     }
 
-    // Initialize Resend only when needed (lazy initialization)
-    const resend = new Resend(process.env.RESEND_API_KEY)
-
-    // Format email content
     const emailContent = `
 New Contact Form Submission
 
@@ -40,21 +37,16 @@ ${message}
 This message was sent from the contact form on codycordova.com
     `.trim()
 
-    // Send email using Resend
-    const { data, error } = await resend.emails.send({
-      from: 'Contact Form <noreply@codycordova.com>',
-      to: ['codycordova96@gmail.com'],
+    const result = await sendTransactionalPlaintext({
+      kind: 'contact',
       replyTo: email,
       subject: 'New Contact Form Submission',
       text: emailContent,
     })
 
-    if (error) {
-      console.error('Resend error:', error)
-      return NextResponse.json(
-        { error: 'Failed to send message. Please try again.' },
-        { status: 500 }
-      )
+    if (!result.ok) {
+      console.error('Contact email send failed:', result.message)
+      return NextResponse.json({ error: result.message }, { status: 500 })
     }
 
     return NextResponse.json(
@@ -69,4 +61,3 @@ This message was sent from the contact form on codycordova.com
     )
   }
 }
-
